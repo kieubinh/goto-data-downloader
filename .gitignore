@@ -1,0 +1,43 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Downloaded GoTo data and generated exports
+/downloads/
+/recordings/
+/exports/
+/metadata/
+/transcripts/
+/manifest.csv
+/recording_list_state.json
+*.csv
+*.mp3
+*.wav
+*.m4a
+*.mp4
+*.mpeg
+*.mpga
+*.ogg
+*.webm
+*.flac
+*.bin
+*.part
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+
+# Local editor and OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
