@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from goto_data_downloader import cli
+from goto_data_downloader import cli, transcribe
 
 
 class DateHelpersTests(unittest.TestCase):
@@ -72,6 +72,36 @@ class ManifestTests(unittest.TestCase):
 
     def test_safe_name_removes_path_characters(self) -> None:
         self.assertEqual(cli.safe_name("../weird id: 123"), ".._weird_id_123")
+
+
+class TranscriptionTests(unittest.TestCase):
+    def test_worker_config_splits_cpu_threads_across_processes(self) -> None:
+        args = transcribe.parse_args(["--workers", "4", "--model", "small", "--beam-size", "1"])
+
+        config = transcribe.build_worker_config(args)
+
+        self.assertEqual(config["model"], "small")
+        self.assertEqual(config["beam_size"], 1)
+        self.assertGreaterEqual(config["cpu_threads"], 1)
+
+    def test_transcript_completion_requires_non_empty_txt(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "recording.txt"
+            path.write_text("", encoding="utf-8")
+            self.assertFalse(transcribe.is_complete_transcript(path))
+
+            path.write_text("hello\n", encoding="utf-8")
+            self.assertTrue(transcribe.is_complete_transcript(path))
+
+    def test_audio_discovery_filters_supported_extensions(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "a.mp3").write_bytes(b"audio")
+            (folder / "b.txt").write_text("nope", encoding="utf-8")
+
+            files = transcribe.iter_audio_files(folder, "*.*", None)
+
+        self.assertEqual([file.name for file in files], ["a.mp3"])
 
 
 if __name__ == "__main__":

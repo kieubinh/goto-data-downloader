@@ -13,8 +13,11 @@ ignored by Git by default because they can contain private data.
 - Writes a resumable `manifest.csv` so interrupted runs can continue.
 - Exports `call_metadata.csv` and `recording_metadata.csv` when you only need
   report data.
+- Optionally transcribes local recordings with `faster-whisper`, including
+  multilingual, parallel, resumable local transcription.
 - Supports either a direct OAuth access token or Personal Access Token exchange.
-- Uses only the Python standard library at runtime.
+- Uses only the Python standard library for downloading; transcription is an
+  optional extra.
 
 ## Requirements
 
@@ -42,6 +45,12 @@ python -m goto_data_downloader --help
 
 If the `goto-data-downloader` command is not on your shell `PATH`, use
 `python -m goto_data_downloader` in the examples below.
+
+For local transcription support:
+
+```powershell
+python -m pip install -e ".[transcribe]"
+```
 
 ## Configure
 
@@ -106,6 +115,41 @@ goto-data-downloader `
 goto-data-downloader --list-only --start 2026-01-01T00:00:00Z --end 2026-01-08T00:00:00Z
 goto-data-downloader --download-only --start 2026-01-01T00:00:00Z --end 2026-01-08T00:00:00Z
 ```
+
+## Transcribe Local Recordings
+
+After installing the transcription extra, transcribe downloaded recordings:
+
+```powershell
+goto-transcribe-local `
+  --input-dir downloads/january-week-1 `
+  --output-dir transcripts-local `
+  --pattern "*.mp3" `
+  --model small `
+  --workers 4 `
+  --beam-size 1 `
+  --vad-filter
+```
+
+The transcriber writes each file as `name.txt.part` first, then renames it to
+`name.txt` only after the transcript is complete. If the process is stopped or
+crashes, run the same command again and completed transcripts will be skipped.
+
+Use multilingual models such as `small`, `medium`, or `large-v3` for mixed
+English, Vietnamese, Chinese, or other languages. Avoid `.en` models for
+non-English audio.
+
+Useful options:
+
+- `--workers 4` transcribes multiple files in parallel. Each worker loads its
+  own model.
+- `--beam-size 1` is faster; higher values can improve quality but slow down
+  transcription.
+- `--multilingual` helps when one recording contains multiple languages.
+- `--task translate` outputs English translations instead of preserving the
+  spoken language.
+- `--local-files-only` uses the already-downloaded Hugging Face model cache and
+  avoids model download checks.
 
 ## Privacy Notes
 

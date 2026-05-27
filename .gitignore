@@ -9,6 +9,7 @@
 /exports/
 /metadata/
 /transcripts/
+/transcripts-local/
 /manifest.csv
 /recording_list_state.json
 *.csv
