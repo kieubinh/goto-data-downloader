@@ -12,7 +12,7 @@ license = "MIT"
 authors = [
   { name = "goto-data-downloader contributors" }
 ]
-keywords = ["goto", "goto-connect", "recordings", "call-recordings", "export"]
+keywords = ["goto", "goto-connect", "recordings", "call-recordings", "export", "transcription"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Environment :: Console",
@@ -28,6 +28,10 @@ classifiers = [
 
 [project.scripts]
 goto-data-downloader = "goto_data_downloader.cli:main"
+goto-transcribe-local = "goto_data_downloader.transcribe:main"
+
+[project.optional-dependencies]
+transcribe = ["faster-whisper>=1.2"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/goto_data_downloader"]
